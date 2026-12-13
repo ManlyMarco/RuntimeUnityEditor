@@ -95,19 +95,6 @@ namespace RuntimeUnityEditor.Core
             title = $"{title} {WindowRect}";
 #endif
             WindowRect = GUILayout.Window(WindowId, WindowRect, (GUI.WindowFunction)DrawContentsInt, title);
-            if (WindowRect.width < MinimumSize.x)
-            {
-                var rect = WindowRect;
-                rect.width = MinimumSize.x;
-                WindowRect = rect;
-            }
-
-            if (WindowRect.height < MinimumSize.y)
-            {
-                var rect = WindowRect;
-                rect.height = MinimumSize.y;
-                WindowRect = rect;
-            }
         }
 
         private void DrawContentsInt(int id)
@@ -132,6 +119,29 @@ namespace RuntimeUnityEditor.Core
             }
 
             WindowRect = IMGUIUtils.DragResizeEat(id, WindowRect);
+
+            if (WindowRect.width < MinimumSize.x)
+            {
+                var rect = WindowRect;
+                rect.width = MinimumSize.x;
+                WindowRect = rect;
+            }
+
+            if (WindowRect.height < MinimumSize.y)
+            {
+                var rect = WindowRect;
+                rect.height = MinimumSize.y;
+                WindowRect = rect;
+            }
+
+            var allowedPositions = new Rect(-WindowRect.width + 50, -WindowRect.height + 50, Screen.width - 50, Screen.height - 50);
+            if (!allowedPositions.Contains(WindowRect.position, true))
+            {
+                var rect = WindowRect;
+                rect.x = Mathf.Clamp(rect.x, allowedPositions.x, allowedPositions.width);
+                rect.y = Mathf.Clamp(rect.y, allowedPositions.y, allowedPositions.height);
+                WindowRect = rect;
+            }
         }
 
         private void DrawTooltip(Rect area)
