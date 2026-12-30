@@ -283,13 +283,13 @@ namespace RuntimeUnityEditor.Core
             // Can't use GUI.Box and such because it will always be behind GUI(Layout).Window no matter what you do.
             // Use a label skin with no content to make both the window and button invisible while spanning the entire screen without borders.
             var backdropWindowId = _windowId - 10;
-            GUILayout.Window(backdropWindowId, new Rect(0, 0, Screen.width, Screen.height), (GUI.WindowFunction)DisableOnClickWindowFunc, string.Empty, GUI.skin.label);
+            GUILayoutShim.Window(backdropWindowId, new Rect(0, 0, Screen.width, Screen.height), DisableOnClickWindowFunc, string.Empty, GUI.skin.label);
 
             GUI.color = Color.white;
 
             IMGUIUtils.DrawSolidBox(_windowRect);
 
-            _windowRect = GUILayout.Window(_windowId, _windowRect, (GUI.WindowFunction)DrawMenu, _objName);
+            _windowRect = GUILayoutShim.Window(_windowId, _windowRect, DrawMenu, _objName);
 
             IMGUIUtils.EatInputInRect(_windowRect);
 

@@ -263,7 +263,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                 var defaultGuiColor = GUI.backgroundColor;
                 if (_tabs.Count >= 2)
                 {
-                    _tabScrollPos = GUILayout.BeginScrollView(_tabScrollPos, false, false,
+                    _tabScrollPos = ScrollViewShim.Begin(_tabScrollPos, false, false,
                         GUI.skin.horizontalScrollbar, GUIStyle.none, GUIStyle.none, IMGUIUtils.EmptyLayoutOptions);
                     {
                         GUILayout.BeginHorizontal(IMGUIUtils.LayoutOptionsNoExpansion);
@@ -293,12 +293,12 @@ namespace RuntimeUnityEditor.Core.Inspector
 
                         GUILayout.EndHorizontal();
                     }
-                    GUILayout.EndScrollView();
+                    ScrollViewShim.End();
                 }
 
                 if (currentTab != null)
                 {
-                    currentTab.InspectorStackScrollPos = GUILayout.BeginScrollView(currentTab.InspectorStackScrollPos, false, false,
+                    currentTab.InspectorStackScrollPos = ScrollViewShim.Begin(currentTab.InspectorStackScrollPos, false, false,
                         GUI.skin.horizontalScrollbar, GUIStyle.none, GUIStyle.none, IMGUIUtils.EmptyLayoutOptions);
                     {
                         GUILayout.BeginHorizontal(GUI.skin.box, IMGUIUtils.LayoutOptionsNoExpansion);
@@ -328,7 +328,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                         }
                         GUILayout.EndHorizontal();
                     }
-                    GUILayout.EndScrollView();
+                    ScrollViewShim.End();
 
                     GUILayout.BeginVertical(GUI.skin.box, IMGUIUtils.EmptyLayoutOptions);
                     {
@@ -383,7 +383,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                         GUILayout.Space(8);
                     }
                     GUILayout.EndHorizontal();
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
                 }
             }
             GUILayout.EndVertical();
@@ -483,12 +483,12 @@ namespace RuntimeUnityEditor.Core.Inspector
         {
             if (tab == null || tab.InspectorStack.Count == 0)
             {
-                GUILayout.FlexibleSpace();
+                GUILayoutShim.FlexibleSpace();
                 return;
             }
 
             var currentItem = tab.CurrentStackItem;
-            currentItem.ScrollPosition = GUILayout.BeginScrollView(currentItem.ScrollPosition, IMGUIUtils.EmptyLayoutOptions);
+            currentItem.ScrollPosition = ScrollViewShim.Begin(currentItem.ScrollPosition, IMGUIUtils.EmptyLayoutOptions);
             {
                 GUILayout.BeginVertical(IMGUIUtils.EmptyLayoutOptions);
                 {
@@ -541,7 +541,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                         var extraSpace = Mathf.FloorToInt(WindowRect.height / 2);
                         GUILayout.Space(bottomCombinedHeight + extraSpace);
                         // Fixes layout exploding when searching
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                     }
                     catch
                     {
@@ -550,7 +550,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                 }
                 GUILayout.EndVertical();
             }
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         private void DrawSingleContentEntry(ICacheEntry entry)

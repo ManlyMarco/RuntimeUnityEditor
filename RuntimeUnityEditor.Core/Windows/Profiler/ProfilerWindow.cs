@@ -138,7 +138,7 @@ namespace RuntimeUnityEditor.Core.Profiler
                 }
                 GUILayout.EndHorizontal();
 
-                _scrollPos = GUILayout.BeginScrollView(_scrollPos, false, true);
+                _scrollPos = ScrollViewShim.Begin(_scrollPos, false, true);
                 {
                     foreach (var pd in _dataDisplay)
                     {
@@ -203,7 +203,7 @@ namespace RuntimeUnityEditor.Core.Profiler
                                 GUILayout.Label(pd.DisplayName, IMGUIUtils.LayoutOptionsExpandWidthTrue); //fullname
                                 GUI.color = origColor;
 
-                                GUILayout.FlexibleSpace();
+                                GUILayoutShim.FlexibleSpace();
 
                                 ContextMenu.Instance.DrawContextButton(pd.Owner, pd.Method, pd.FullName, null, null);
                                 DnSpyHelper.DrawDnSpyButtonIfAvailable(pd.Method);
@@ -221,18 +221,18 @@ namespace RuntimeUnityEditor.Core.Profiler
 
                     if (!anyShown)
                     {
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         GUILayout.BeginHorizontal();
                         {
-                            GUILayout.FlexibleSpace();
+                            GUILayoutShim.FlexibleSpace();
                             GUILayout.Label(isSearching ? "Nothing was found, check your filters" : "No methods are being tracked, apply hooks to start profiling");
-                            GUILayout.FlexibleSpace();
+                            GUILayoutShim.FlexibleSpace();
                         }
                         GUILayout.EndHorizontal();
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                     }
                 }
-                GUILayout.EndScrollView();
+                ScrollViewShim.End();
             }
             GUILayout.EndVertical();
         }

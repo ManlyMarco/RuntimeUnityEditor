@@ -59,10 +59,10 @@ namespace RuntimeUnityEditor.Core
 
         void IFeature.OnOnGUI()
         {
-            _windowRect = GUILayout.Window(
+            _windowRect = GUILayoutShim.Window(
                 _windowId,
                 _windowRect,
-                (GUI.WindowFunction)DrawTaskbar,
+                DrawTaskbar,
                 _titleFull,
                 _taskbarLayoutOptions
             );

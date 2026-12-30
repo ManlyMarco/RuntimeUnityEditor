@@ -94,7 +94,7 @@ namespace RuntimeUnityEditor.Core
 #if DEBUG
             title = $"{title} {WindowRect}";
 #endif
-            WindowRect = GUILayout.Window(WindowId, WindowRect, (GUI.WindowFunction)DrawContentsInt, title);
+            WindowRect = GUILayoutShim.Window(WindowId, WindowRect, DrawContentsInt, title);
         }
 
         private void DrawContentsInt(int id)

@@ -253,7 +253,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
 
         private void DisplayObjectProperties()
         {
-            _propertiesScrollPosition = GUILayout.BeginScrollView(_propertiesScrollPosition, GUI.skin.box);
+            _propertiesScrollPosition = ScrollViewShim.Begin(_propertiesScrollPosition, GUI.skin.box);
             {
                 if (!SelectedTransform)
                 {
@@ -286,7 +286,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                     }
                 }
             }
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         private void DrawTransformControls()
@@ -312,7 +312,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                     if (GUI.changed)
                         Change.Action($"{{0}}.SetActive({newVal});", selectedGameObject, o => o.SetActiveWithSceneChangeWarning(newVal), o => o.SetActiveWithSceneChangeWarning(!newVal));
 
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
 
                     if (GUILayout.Button("Inspect", IMGUIUtils.EmptyLayoutOptions))
                         OnInspectorOpen(new InstanceStackEntry(selectedGameObject, selectedGameObject.name));
@@ -346,11 +346,11 @@ namespace RuntimeUnityEditor.Core.ObjectTree
             GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
             {
                 GUILayout.Label(memberName, GUILayoutShim.ExpandWidth(true), _drawVector3FieldHeight);
-                v3New.x = GUILayout.HorizontalSlider(v3.x, minVal, maxVal, _drawVector3SliderOptions);
+                v3New.x = ScrollViewShim.HorizontalSlider(v3.x, minVal, maxVal, _drawVector3SliderOptions);
                 float.TryParse(GUILayout.TextField(v3New.x.ToString("F2", CultureInfo.InvariantCulture), _drawVector3FieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out v3New.x);
-                v3New.y = GUILayout.HorizontalSlider(v3.y, minVal, maxVal, _drawVector3SliderOptions);
+                v3New.y = ScrollViewShim.HorizontalSlider(v3.y, minVal, maxVal, _drawVector3SliderOptions);
                 float.TryParse(GUILayout.TextField(v3New.y.ToString("F2", CultureInfo.InvariantCulture), _drawVector3FieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out v3New.y);
-                v3New.z = GUILayout.HorizontalSlider(v3.z, minVal, maxVal, _drawVector3SliderOptions);
+                v3New.z = ScrollViewShim.HorizontalSlider(v3.z, minVal, maxVal, _drawVector3SliderOptions);
                 float.TryParse(GUILayout.TextField(v3New.z.ToString("F2", CultureInfo.InvariantCulture), _drawVector3FieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out v3New.z);
             }
             GUILayout.EndHorizontal();
@@ -367,9 +367,9 @@ namespace RuntimeUnityEditor.Core.ObjectTree
             GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
             {
                 GUILayout.Label(memberName, GUILayoutShim.ExpandWidth(true), _drawVector3FieldHeight);
-                vector2New.x = GUILayout.HorizontalSlider(vector2.x, minVal, maxVal, _drawVector3SliderOptions);
+                vector2New.x = ScrollViewShim.HorizontalSlider(vector2.x, minVal, maxVal, _drawVector3SliderOptions);
                 float.TryParse(GUILayout.TextField(vector2New.x.ToString("F2", CultureInfo.InvariantCulture), _drawVector3FieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out vector2New.x);
-                vector2New.y = GUILayout.HorizontalSlider(vector2.y, minVal, maxVal, _drawVector3SliderOptions);
+                vector2New.y = ScrollViewShim.HorizontalSlider(vector2.y, minVal, maxVal, _drawVector3SliderOptions);
                 float.TryParse(GUILayout.TextField(vector2New.y.ToString("F2", CultureInfo.InvariantCulture), _drawVector3FieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out vector2New.y);
             }
             GUILayout.EndHorizontal();
@@ -455,21 +455,21 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                         if (!texShown)
                             GUILayout.Label("Can't display texture", IMGUIUtils.EmptyLayoutOptions);
 
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         break;
                     case Slider b:
                         {
                             for (var i = 0; i < b.onValueChanged.GetPersistentEventCount(); ++i)
                                 GUILayout.Label(ToStringConverter.EventEntryToString(b.onValueChanged, i), IMGUIUtils.EmptyLayoutOptions);
 
-                            GUILayout.FlexibleSpace();
+                            GUILayoutShim.FlexibleSpace();
                             if (GUILayout.Button("?", IMGUIUtils.EmptyLayoutOptions))
                                 ObjectViewWindow.Instance.SetShownObject(ReflectionUtils.GetEventDetails(b.onValueChanged), $"{b} / {b.onValueChanged} - Event details");
                             break;
                         }
                     case Text text:
                         GUILayout.Label($"{text.text} {text.font} {text.fontStyle} {text.fontSize} {text.alignment} {text.resizeTextForBestFit} {text.color}", IMGUIUtils.EmptyLayoutOptions);
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         break;
                     case RawImage r:
                         var rMainTexture = r.mainTexture;
@@ -483,7 +483,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                             GUILayout.Label("Can't display texture", IMGUIUtils.EmptyLayoutOptions);
                         }
 
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         break;
                     case Renderer re:
                         var reMaterial = re.sharedMaterial ?? re.material;
@@ -493,7 +493,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                             if (GUILayout.Button(reMaterial.mainTexture, GUI.skin.box, IMGUIUtils.EmptyLayoutOptions))
                                 ObjectViewWindow.Instance.SetShownObject(reMaterial.mainTexture, re.ToString());
                         }
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         break;
                     case Button b:
                         {
@@ -513,7 +513,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
 #endif
                             catch (Exception e) { RuntimeUnityEditorCore.Logger.Log(LogLevel.Error, e); }
 
-                            GUILayout.FlexibleSpace();
+                            GUILayoutShim.FlexibleSpace();
                             if (GUILayout.Button("?", IMGUIUtils.EmptyLayoutOptions))
                                 ObjectViewWindow.Instance.SetShownObject(ReflectionUtils.GetEventDetails(b.onClick), $"{b} / {b.onClick} - Event details");
                             break;
@@ -536,7 +536,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
 #endif
                             catch (Exception e) { RuntimeUnityEditorCore.Logger.Log(LogLevel.Error, e); }
 
-                            GUILayout.FlexibleSpace();
+                            GUILayoutShim.FlexibleSpace();
                             if (GUILayout.Button("?", IMGUIUtils.EmptyLayoutOptions))
                                 ObjectViewWindow.Instance.SetShownObject(ReflectionUtils.GetEventDetails(b.onValueChanged), $"{b} / {b.onValueChanged} - Event details");
                             break;
@@ -554,7 +554,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                         GUILayout.EndVertical();
                         break;
                     default:
-                        GUILayout.FlexibleSpace();
+                        GUILayoutShim.FlexibleSpace();
                         break;
                 }
             }
@@ -569,7 +569,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
             {
                 DisplayTreeSearchBox();
 
-                _treeScrollPosition = GUILayout.BeginScrollView(_treeScrollPosition,
+                _treeScrollPosition = ScrollViewShim.Begin(_treeScrollPosition,
                     GUILayout.Height(_objectTreeHeight), GUILayoutShim.ExpandWidth(true));
                 {
                     var currentCount = 0;
@@ -582,7 +582,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                     if (_scrollTreeToSelected)
                         _scrollTarget = Mathf.Min(_scrollTarget, _singleObjectTreeItemHeight * currentCount + _singleObjectTreeItemMargin - _objectTreeHeight);
                 }
-                GUILayout.EndScrollView();
+                ScrollViewShim.End();
 
                 DisplaySceneControls();
             }
@@ -643,7 +643,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
                     if (GUI.changed)
                         UpdateSearch();
 
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
 
                     if (GUILayout.Button(_searchStaticsButtonContent, IMGUIUtils.LayoutOptionsExpandWidthFalse))
                     {

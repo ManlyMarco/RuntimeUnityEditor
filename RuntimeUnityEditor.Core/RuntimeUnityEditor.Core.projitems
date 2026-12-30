@@ -43,6 +43,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Utils\Extensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Utils\Abstractions\IL2CppExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Utils\Abstractions\GUILayoutShim.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Utils\Abstractions\ScrollViewShim.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Utils\Abstractions\GUILayoutUtilityShim.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Utils\ImguiComboBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Utils\IMGUIUtils.cs" />
