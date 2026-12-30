@@ -23,6 +23,8 @@ namespace RuntimeUnityEditor.Core
         private string _title;
         private string _titleFull;
         private bool _enabled;
+        private InitSettings.Setting<bool> _showTooltips;
+        internal bool ShowTooltips => _showTooltips.Value;
 
         /// <summary>
         /// Current instance.
@@ -46,6 +48,7 @@ namespace RuntimeUnityEditor.Core
         void IFeature.OnInitialize(InitSettings initSettings)
         {
             _windowId = GetHashCode();
+            _showTooltips = initSettings.RegisterSetting("General", "Show tooltips", true, "Show tooltips in editor windows. Individual windows can still hide their own tooltips.");
             _title = $"{RuntimeUnityEditorCore.GUID} v{RuntimeUnityEditorCore.Version}";
         }
 
@@ -124,6 +127,9 @@ namespace RuntimeUnityEditor.Core
 
             if (float.TryParse(GUILayout.TextField(Time.timeScale.ToString("F2", CultureInfo.InvariantCulture), _timescaleTextfieldOptions), NumberStyles.Any, CultureInfo.InvariantCulture, out var newVal))
                 Time.timeScale = newVal;
+
+            var showTooltips = GUILayout.Toggle(ShowTooltips, "Tooltips", IMGUIUtils.EmptyLayoutOptions);
+            if (showTooltips != ShowTooltips) _showTooltips.Value = showTooltips;
 
             GUI.changed = false;
             var n = GUILayout.Toggle(Application.runInBackground, "in BG", IMGUIUtils.EmptyLayoutOptions);
