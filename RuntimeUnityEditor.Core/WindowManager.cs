@@ -91,7 +91,7 @@ namespace RuntimeUnityEditor.Core
                 result.y += 17;
             }
             // Ensure the new rect is visible on screen
-            return result.x < Screen.width - 50 && result.y < Screen.height - 50 ? result : rect;
+            return result.x < EditorScreen.Width - 50 && result.y < EditorScreen.Height - 50 ? result : rect;
         }
 
         /// <summary>
@@ -102,8 +102,8 @@ namespace RuntimeUnityEditor.Core
             var screenClientRect = new Rect(
                 x: ScreenMargin,
                 y: ScreenMargin,
-                width: Screen.width - ScreenMargin * 2,
-                height: Screen.height - ScreenMargin * 2 - Taskbar.Instance.Height);
+                width: EditorScreen.Width - ScreenMargin * 2,
+                height: EditorScreen.Height - ScreenMargin * 2 - Taskbar.Instance.Height);
 
             window.WindowRect = MakeDefaultWindowRect(screenClientRect, window.DefaultScreenPosition);
         }
@@ -115,8 +115,8 @@ namespace RuntimeUnityEditor.Core
         {
             return window.WindowRect.width >= window.MinimumSize.x &&
                    window.WindowRect.height >= window.MinimumSize.y &&
-                   window.WindowRect.x < Screen.width - ScreenMargin &&
-                   window.WindowRect.y < Screen.height - ScreenMargin &&
+                   window.WindowRect.x < EditorScreen.Width - ScreenMargin &&
+                   window.WindowRect.y < EditorScreen.Height - ScreenMargin &&
                    window.WindowRect.x >= -window.WindowRect.width + ScreenMargin &&
                    window.WindowRect.y >= -window.WindowRect.height + ScreenMargin;
         }

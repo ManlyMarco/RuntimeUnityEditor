@@ -612,7 +612,7 @@ namespace RuntimeUnityEditor.Core.ObjectTree
             {
                 GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
                 {
-                    GUILayout.Label(_searchLabelContent, IMGUIUtils.LayoutOptionsExpandWidthFalse);
+                    GUILayout.Label(_searchLabelContent, IMGUIUtils.SingleLineLabel, IMGUIUtils.LayoutOptionsExpandWidthFalse);
 
                     GUI.changed = false;
 

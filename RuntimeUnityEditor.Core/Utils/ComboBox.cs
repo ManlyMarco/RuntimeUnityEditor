@@ -87,7 +87,7 @@ namespace RuntimeUnityEditor.Core.Utils
                 GUI.enabled = false;
                 GUI.color = new Color(1, 1, 1, 2);
 
-                var location = GUIUtility.GUIToScreenPoint(new Vector2(Rect.x, Rect.y + listStyle.CalcHeight(listContent[0], 1.0f)));
+                var location = EditorScreen.FromGUI(new Vector2(Rect.x, Rect.y + listStyle.CalcHeight(listContent[0], 1.0f)));
                 var size = new Vector2(Rect.width, listStyle.CalcHeight(listContent[0], 1.0f) * listContent.Length);
 
                 var innerRect = new Rect(0, 0, size.x, size.y);
@@ -99,14 +99,15 @@ namespace RuntimeUnityEditor.Core.Utils
                     outerRectScreen.width += 20;
                 }
 
-                if (currentMousePosition != Vector2.zero && outerRectScreen.Contains(GUIUtility.GUIToScreenPoint(currentMousePosition)))
+                if (currentMousePosition != Vector2.zero && outerRectScreen.Contains(EditorScreen.FromGUI(currentMousePosition)))
                     done = false;
 
                 CurrentDropdownDrawer = () =>
                 {
                     GUI.enabled = true;
 
-                    var outerRectLocal = GUIUtility.ScreenToGUIRect(outerRectScreen);
+                    var outerRectLocal = outerRectScreen;
+                    outerRectLocal.position = EditorScreen.ToGUI(location);
 
                     GUI.Box(outerRectLocal, GUIContent.none, GUI.skin.box);
 

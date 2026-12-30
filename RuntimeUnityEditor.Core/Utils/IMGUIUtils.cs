@@ -8,6 +8,20 @@ namespace RuntimeUnityEditor.Core.Utils
     /// </summary>
     public static class IMGUIUtils
     {
+        private static GUIStyle _singleLineLabel;
+        internal static GUIStyle SingleLineLabel
+        {
+            get
+            {
+                if (_singleLineLabel == null)
+                {
+                    _singleLineLabel = GUI.skin.label.CreateCopy();
+                    _singleLineLabel.wordWrap = false;
+                }
+                return _singleLineLabel;
+            }
+        }
+
         /// <summary> Options with GUILayout.ExpandWidth(true). Useful for avoiding allocations. </summary>
         public static readonly GUILayoutOption[] LayoutOptionsExpandWidthTrue = { GUILayoutShim.ExpandWidth(true) };
         /// <summary> Options with GUILayout.ExpandWidth(false). Useful for avoiding allocations. </summary>
@@ -108,8 +122,7 @@ namespace RuntimeUnityEditor.Core.Utils
         /// </summary>
         public static bool RectContainsMousePosition(Rect rect)
         {
-            var mousePos = UnityInput.Current.mousePosition;
-            var containsMouse = rect.Contains(new Vector2(mousePos.x, Screen.height - mousePos.y));
+            var containsMouse = rect.Contains(EditorScreen.MousePosition);
             return containsMouse;
         }
 
@@ -223,7 +236,7 @@ namespace RuntimeUnityEditor.Core.Utils
         #region Resizing
 
         private static bool _handleClicked;
-        private static Vector3 _clickedPosition;
+        private static Vector2 _clickedPosition;
         private static Rect _originalWindow;
         private static int _currentWindowId;
 
@@ -249,8 +262,7 @@ namespace RuntimeUnityEditor.Core.Utils
 
             if (_currentWindowId != 0 && _currentWindowId != id) return rect;
 
-            var mousePos = UnityInput.Current.mousePosition;
-            mousePos.y = Screen.height - mousePos.y; // Convert to GUI coords
+            var mousePos = EditorScreen.MousePosition;
 
             var winRect = rect;
             const int functionalAreaSize = 25;
@@ -278,9 +290,9 @@ namespace RuntimeUnityEditor.Core.Utils
                 //if (UnityInput.Current.GetMouseButton(0))
                 {
                     var listWinRect = winRect;
-                    listWinRect.width = Mathf.Clamp(_originalWindow.width + (mousePos.x - _clickedPosition.x), 100, Screen.width);
+                    listWinRect.width = Mathf.Clamp(_originalWindow.width + (mousePos.x - _clickedPosition.x), 100, EditorScreen.Width);
                     listWinRect.height =
-                        Mathf.Clamp(_originalWindow.height + (mousePos.y - _clickedPosition.y), 100, Screen.height);
+                        Mathf.Clamp(_originalWindow.height + (mousePos.y - _clickedPosition.y), 100, EditorScreen.Height);
                     rect = listWinRect;
                 }
 

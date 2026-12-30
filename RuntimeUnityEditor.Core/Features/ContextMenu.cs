@@ -219,8 +219,7 @@ namespace RuntimeUnityEditor.Core
         /// <param name="getObj">Get current value of the object</param>
         public void Show(object obj, MemberInfo memberInfo, string memberFullName, Action<object> setObj, Func<object> getObj)
         {
-            var m = UnityInput.Current.mousePosition;
-            var clickPoint = new Vector2(m.x, Screen.height - m.y);
+            var clickPoint = EditorScreen.MousePosition;
 #if IL2CPP
             _windowRect = new Rect(clickPoint, new Vector2(100, 100)); // This one doesn't get stripped it seems
 #else
@@ -283,7 +282,7 @@ namespace RuntimeUnityEditor.Core
             // Can't use GUI.Box and such because it will always be behind GUI(Layout).Window no matter what you do.
             // Use a label skin with no content to make both the window and button invisible while spanning the entire screen without borders.
             var backdropWindowId = _windowId - 10;
-            GUILayout.Window(backdropWindowId, new Rect(0, 0, Screen.width, Screen.height), (GUI.WindowFunction)DisableOnClickWindowFunc, string.Empty, GUI.skin.label);
+            GUILayout.Window(backdropWindowId, new Rect(0, 0, EditorScreen.Width, EditorScreen.Height), (GUI.WindowFunction)DisableOnClickWindowFunc, string.Empty, GUI.skin.label);
 
             GUI.color = Color.white;
 
@@ -297,8 +296,8 @@ namespace RuntimeUnityEditor.Core
             GUI.BringWindowToFront(backdropWindowId);
             GUI.BringWindowToFront(_windowId);
 
-            if (_windowRect.xMax > Screen.width) _windowRect.x = Screen.width - _windowRect.width;
-            if (_windowRect.yMax > Screen.height) _windowRect.y = Screen.height - _windowRect.height;
+            if (_windowRect.xMax > EditorScreen.Width) _windowRect.x = EditorScreen.Width - _windowRect.width;
+            if (_windowRect.yMax > EditorScreen.Height) _windowRect.y = EditorScreen.Height - _windowRect.height;
         }
 
         private void DisableOnClickWindowFunc(int id)

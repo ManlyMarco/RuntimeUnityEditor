@@ -96,7 +96,7 @@ namespace RuntimeUnityEditor.Core.Utils
                 GUI.enabled = false;
                 GUI.color = new Color(1, 1, 1, 2);
 
-                _dropdownLocation = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.y + listStyle.CalcHeight(_cachedContents[0], 1.0f)));
+                _dropdownLocation = EditorScreen.FromGUI(new Vector2(rect.x, rect.y + listStyle.CalcHeight(_cachedContents[0], 1.0f)));
                 var size = new Vector2(rect.width, listStyle.CalcHeight(_cachedContents[0], 1.0f) * _cachedContents.Length);
 
                 _innerRect = new Rect(0, 0, size.x, size.y);
@@ -115,7 +115,7 @@ namespace RuntimeUnityEditor.Core.Utils
 
                 _onIndexChanged = onIndexChanged;
 
-                if (currentMousePosition != Vector2.zero && _outerRectScreen.Contains(GUIUtility.GUIToScreenPoint(currentMousePosition)))
+                if (currentMousePosition != Vector2.zero && _outerRectScreen.Contains(EditorScreen.FromGUI(currentMousePosition)))
                     done = false;
             }
 
@@ -135,7 +135,7 @@ namespace RuntimeUnityEditor.Core.Utils
         {
             GUI.enabled = true;
 
-            var scrpos = GUIUtility.ScreenToGUIPoint(_dropdownLocation);
+            var scrpos = EditorScreen.ToGUI(_dropdownLocation);
             var outerRectLocal = new Rect(scrpos.x, scrpos.y, _outerRectScreen.width, _outerRectScreen.height);
 
             IMGUIUtils.DrawSolidBox(outerRectLocal);
