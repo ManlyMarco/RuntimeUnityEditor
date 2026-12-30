@@ -146,7 +146,7 @@ namespace RuntimeUnityEditor.Core
 
         private void DrawTooltip(Rect area)
         {
-            if (string.IsNullOrEmpty(GUI.tooltip)) return;
+            if (!Taskbar.Instance.ShowTooltips || string.IsNullOrEmpty(GUI.tooltip)) return;
 
             // HACK: In some games (usually IL2CPP) the tooltip is never cleared and so is drawn in every window
             // This could be fixed more properly by clearing GUI.tooltip before drawing the window, but it's often broken in these games (likely the same issue)
