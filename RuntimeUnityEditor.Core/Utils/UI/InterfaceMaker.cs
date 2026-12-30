@@ -21,8 +21,7 @@ namespace RuntimeUnityEditor.Core.UI
         /// </summary>
         public static void EatInputInRect(Rect eatRect)
         {
-            var mousePos = UnityInput.Current.mousePosition;
-            if (eatRect.Contains(new Vector2(mousePos.x, Screen.height - mousePos.y)))
+            if (eatRect.Contains(EditorScreen.MousePosition))
                 UnityInput.Current.ResetInputAxes();
         }
 

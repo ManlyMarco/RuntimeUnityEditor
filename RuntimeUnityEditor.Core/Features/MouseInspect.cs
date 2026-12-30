@@ -83,16 +83,16 @@ namespace RuntimeUnityEditor.Core
                 // Figure out which corner of the screen to draw the hover text in
                 _labelSkin.alignment = TextAnchor.UpperLeft;
 
-                var pos = UnityInput.Current.mousePosition;
-                var displayRect = new Rect((int)pos.x + 5, Screen.height - (int)pos.y + 20, (int)(Screen.width / 2), 500);
+                var pos = EditorScreen.MousePosition;
+                var displayRect = new Rect((int)pos.x + 5, (int)pos.y + 20, EditorScreen.Width / 2, 500);
 
-                if ((int)displayRect.x > Screen.width / 2)
+                if ((int)displayRect.x > EditorScreen.Width / 2)
                 {
                     displayRect.x = (int)(displayRect.x - displayRect.width);
                     _labelSkin.alignment = TextAnchor.UpperRight;
                 }
 
-                if ((int)displayRect.y > Screen.height / 2)
+                if ((int)displayRect.y > EditorScreen.Height / 2)
                 {
                     displayRect.y = (int)(displayRect.y - (displayRect.height + 23));
                     // Upper -> Lower

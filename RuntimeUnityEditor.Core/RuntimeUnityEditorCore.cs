@@ -8,6 +8,26 @@ using UnityEngine;
 
 namespace RuntimeUnityEditor.Core
 {
+    // Positions persisted by RUE are in logical GUI units. Game raycasts and
+    // screen-space overlays must continue to use the original pixel coordinates.
+    internal static class EditorScreen
+    {
+        internal static float Scale { get; set; } = 1f;
+        internal static int Width => (int)(Screen.width / Scale);
+        internal static int Height => (int)(Screen.height / Scale);
+        internal static Vector2 MousePosition
+        {
+            get
+            {
+                var pixel = UnityInput.Current.mousePosition;
+                return new Vector2(pixel.x / Scale, (Screen.height - pixel.y) / Scale);
+            }
+        }
+
+        internal static Vector2 FromGUI(Vector2 point) => GUIUtility.GUIToScreenPoint(point) / Scale;
+        internal static Vector2 ToGUI(Vector2 point) => GUIUtility.ScreenToGUIPoint(point * Scale);
+    }
+
     /// <summary>
     /// Main class of RUE. It initializes and manages all of the features, and propagates events to them.
     /// To access individual features, reference them directly by using <see cref="FeatureBase{T}.Initialized"/> and <see cref="FeatureBase{T}.Instance"/>.
@@ -121,6 +141,7 @@ namespace RuntimeUnityEditor.Core
         private static InitSettings _initSettings;
         private readonly List<IFeature> _initializedFeatures = new List<IFeature>();
         private readonly InitSettings.Setting<KeyCode> _showHotkey;
+        private readonly InitSettings.Setting<float> _uiScale;
 
         /// <summary>
         /// Initialize RuntimeUnityEditor. Can only be ran once. Must run on the main Unity thread.
@@ -140,6 +161,9 @@ namespace RuntimeUnityEditor.Core
                 try
                 {
                     _showHotkey = initSettings.RegisterSetting("General", "Open/close runtime editor", KeyCode.F12, "");
+                    _uiScale = initSettings.RegisterSetting("General", "UI Scale", 1f,
+                        "Editor UI scale (0.5 to 3). 1 = 100%, 1.5 = 150%. Does not change the game UI.");
+                    UpdateScale();
 
                     var iFeatureType = typeof(IFeature);
                     // Create all instances first so they are accessible in Initialize methods in case there's crosslinking spaghetti
@@ -204,23 +228,45 @@ namespace RuntimeUnityEditor.Core
 
         #region Unity callbacks (called by the modloader-specific part of this plugin)
 
+        internal void SetUiScale(float scale)
+        {
+            // Apply on the next Update, not halfway through an IMGUI event.
+            _uiScale.Value = Mathf.Clamp(Mathf.Round(scale * 100f) / 100f, 0.5f, 3f);
+        }
+
+        private void UpdateScale()
+        {
+            var value = _uiScale.Value;
+            EditorScreen.Scale = float.IsNaN(value) || float.IsInfinity(value) || value <= 0
+                ? 1f : Mathf.Clamp(value, 0.5f, 3f);
+        }
+
         internal void OnGUI()
         {
             if (Show)
             {
                 var originalSkin = GUI.skin;
-                GUI.skin = InterfaceMaker.CustomSkin;
-
-                for (var index = 0; index < _initializedFeatures.Count; index++)
-                    _initializedFeatures[index].OnOnGUI();
-
-                // Restore old skin for maximum compatibility
-                GUI.skin = originalSkin;
+                var scale = EditorScreen.Scale;
+                var originalMatrix = scale == 1f ? default(Matrix4x4) : GUI.matrix;
+                try
+                {
+                    if (scale != 1f)
+                        GUI.matrix = originalMatrix * Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+                    GUI.skin = InterfaceMaker.CustomSkin;
+                    for (var index = 0; index < _initializedFeatures.Count; index++)
+                        _initializedFeatures[index].OnOnGUI();
+                }
+                finally
+                {
+                    GUI.skin = originalSkin;
+                    if (scale != 1f) GUI.matrix = originalMatrix;
+                }
             }
         }
 
         internal void Update()
         {
+            UpdateScale();
             if (UnityInput.Current.GetKeyDown(ShowHotkey))
                 Show = !Show;
 

@@ -15,8 +15,11 @@ namespace RuntimeUnityEditor.Core
     {
         private int _windowId;
         private Rect _windowRect;
+        private int _layoutWidth;
+        private int _displayedPercent;
+        private string _scaleText;
 
-        private readonly GUILayoutOption[] _taskbarLayoutOptions = { GUILayoutShim.MaxWidth(Screen.width), GUILayoutShim.ExpandHeight(false), GUILayoutShim.ExpandWidth(false) };
+        private readonly GUILayoutOption[] _taskbarLayoutOptions = { GUILayoutShim.MaxWidth(EditorScreen.Width), GUILayoutShim.ExpandHeight(false), GUILayoutShim.ExpandWidth(false) };
         private readonly GUILayoutOption[] _timescaleTextfieldOptions = { GUILayout.Width(38) };
 
         private List<IFeature> _orderedFeatures;
@@ -59,6 +62,11 @@ namespace RuntimeUnityEditor.Core
 
         void IFeature.OnOnGUI()
         {
+            if (_layoutWidth != EditorScreen.Width)
+            {
+                _layoutWidth = EditorScreen.Width;
+                _taskbarLayoutOptions[0] = GUILayoutShim.MaxWidth(_layoutWidth);
+            }
             _windowRect = GUILayout.Window(
                 _windowId,
                 _windowRect,
@@ -67,8 +75,8 @@ namespace RuntimeUnityEditor.Core
                 _taskbarLayoutOptions
             );
             IMGUIUtils.EatInputInRect(_windowRect);
-            _windowRect.x = (int)((Screen.width - _windowRect.width) / 2);
-            _windowRect.y = (int)(Screen.height - _windowRect.height);
+            _windowRect.x = (int)((EditorScreen.Width - _windowRect.width) / 2);
+            _windowRect.y = (int)(EditorScreen.Height - _windowRect.height);
         }
 
         private void DrawTaskbar(int id)
@@ -76,11 +84,18 @@ namespace RuntimeUnityEditor.Core
             GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
 
             var firstFeature = true;
+            // Keep the feature toggles and time controls reachable on narrow layouts.
+            var wrap = _layoutWidth < 1360;
             for (var i = 0; i < _orderedFeatures.Count; i++)
             {
                 var feature = _orderedFeatures[i];
                 if (feature.DisplayType == FeatureDisplayType.Window)
                 {
+                    if (_layoutWidth < 680 && i == 4)
+                    {
+                        GUILayout.EndHorizontal();
+                        GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
+                    }
                     GUI.color = feature.Enabled ? Color.cyan : Color.white;
                     if (GUILayout.Button(feature.DisplayName, IMGUIUtils.EmptyLayoutOptions))
                         feature.Enabled = !feature.Enabled;
@@ -89,6 +104,11 @@ namespace RuntimeUnityEditor.Core
                 {
                     if (firstFeature)
                     {
+                        if (wrap)
+                        {
+                            GUILayout.EndHorizontal();
+                            GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
+                        }
                         GUI.color = new Color(1f, 1f, 1f, 0.75f);
                         if (GUILayout.Button("Reset", IMGUIUtils.EmptyLayoutOptions))
                         {
@@ -106,16 +126,20 @@ namespace RuntimeUnityEditor.Core
 
                         firstFeature = false;
                         GUI.color = Color.white;
-                        GUILayout.Label("|", IMGUIUtils.EmptyLayoutOptions);
+                        GUILayout.Label("|", IMGUIUtils.SingleLineLabel, IMGUIUtils.EmptyLayoutOptions);
                     }
 
                     feature.Enabled = GUILayout.Toggle(feature.Enabled, feature.DisplayName, IMGUIUtils.EmptyLayoutOptions);
                 }
             }
 
-            GUILayout.Label("|", IMGUIUtils.EmptyLayoutOptions);
-
-            GUILayout.Label("Time", IMGUIUtils.LayoutOptionsExpandWidthFalse);
+            if (_layoutWidth < 780)
+            {
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal(IMGUIUtils.EmptyLayoutOptions);
+            }
+            else GUILayout.Label("|", IMGUIUtils.SingleLineLabel, IMGUIUtils.EmptyLayoutOptions);
+            GUILayout.Label("Time", IMGUIUtils.SingleLineLabel, IMGUIUtils.LayoutOptionsExpandWidthFalse);
 
             if (GUILayout.Button(">", IMGUIUtils.LayoutOptionsExpandWidthFalse))
                 Time.timeScale = 1;
@@ -129,14 +153,48 @@ namespace RuntimeUnityEditor.Core
             var n = GUILayout.Toggle(Application.runInBackground, "in BG", IMGUIUtils.EmptyLayoutOptions);
             if (GUI.changed) Application.runInBackground = n;
 
-            GUILayout.Label("|", IMGUIUtils.EmptyLayoutOptions);
+            GUILayout.Label("|", IMGUIUtils.SingleLineLabel, IMGUIUtils.EmptyLayoutOptions);
 
             if (GUILayout.Button("Log", IMGUIUtils.LayoutOptionsExpandWidthFalse))
                 UnityFeatureHelper.OpenLog();
 
             AssetBundleManagerHelper.DrawButtonIfAvailable();
+            DrawScaleControls();
 
             GUILayout.EndHorizontal();
+        }
+
+        private void DrawScaleControls()
+        {
+            const string field = "RUE.UiScale";
+            var percent = Mathf.RoundToInt(EditorScreen.Scale * 100f);
+            if (_displayedPercent != percent)
+            {
+                _displayedPercent = percent;
+                _scaleText = percent.ToString(CultureInfo.InvariantCulture);
+            }
+
+            GUILayout.Label("UI", IMGUIUtils.SingleLineLabel, IMGUIUtils.LayoutOptionsExpandWidthFalse);
+            var decrease = GUILayout.Button("-", IMGUIUtils.LayoutOptionsExpandWidthFalse);
+            var e = Event.current;
+            var enter = e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+                        && GUI.GetNameOfFocusedControl() == field;
+            if (enter) e.Use();
+            GUI.SetNextControlName(field);
+            _scaleText = GUILayout.TextField(_scaleText, _timescaleTextfieldOptions);
+            var apply = GUILayout.Button("%", IMGUIUtils.LayoutOptionsExpandWidthFalse);
+            var increase = GUILayout.Button("+", IMGUIUtils.LayoutOptionsExpandWidthFalse);
+            if (!enter && !apply && !increase && !decrease) return;
+
+            if (increase || decrease)
+                percent += increase ? 10 : -10;
+            else if (int.TryParse(_scaleText.Trim().TrimEnd('%'), out var typed))
+                percent = typed;
+
+            percent = Mathf.Clamp(percent, 50, 300);
+            _scaleText = percent.ToString(CultureInfo.InvariantCulture);
+            RuntimeUnityEditorCore.Instance.SetUiScale(percent / 100f);
+            GUI.FocusControl(null);
         }
 
         /// <summary>
@@ -149,7 +207,6 @@ namespace RuntimeUnityEditor.Core
             {
                 if (value)
                 {
-                    _taskbarLayoutOptions[0] = GUILayoutShim.MaxWidth(Screen.width);
                     _titleFull = RuntimeUnityEditorCore.Instance.ShowHotkey == KeyCode.None ? _title : $"{_title} / Press {RuntimeUnityEditorCore.Instance.ShowHotkey} to show/hide";
                 }
                 _enabled = value;

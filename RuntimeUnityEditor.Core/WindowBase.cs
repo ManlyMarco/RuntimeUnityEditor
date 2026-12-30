@@ -58,6 +58,7 @@ namespace RuntimeUnityEditor.Core
         // ReSharper restore StaticMemberInGenericType
 
         private bool _canShow;
+        private int _clientWidth, _clientHeight;
         private Rect _initialWindowRect;
         private InitSettings.Setting<Rect> _windowRect;
 
@@ -89,6 +90,20 @@ namespace RuntimeUnityEditor.Core
         protected override void OnGUI()
         {
             if (!_canShow) return;
+
+            var width = EditorScreen.Width;
+            var height = EditorScreen.Height - Taskbar.Instance.Height;
+            if (width != _clientWidth || height != _clientHeight)
+            {
+                _clientWidth = width;
+                _clientHeight = height;
+                var rect = WindowRect;
+                rect.width = Mathf.Min(rect.width, Mathf.Max(MinimumSize.x, width));
+                rect.height = Mathf.Min(rect.height, Mathf.Max(MinimumSize.y, height));
+                rect.x = Mathf.Clamp(rect.x, 0, Mathf.Max(0, width - rect.width));
+                rect.y = Mathf.Clamp(rect.y, 0, Mathf.Max(0, height - rect.height));
+                WindowRect = rect;
+            }
 
             var title = Title;
 #if DEBUG
@@ -134,7 +149,7 @@ namespace RuntimeUnityEditor.Core
                 WindowRect = rect;
             }
 
-            var allowedPositions = new Rect(-WindowRect.width + 50, -WindowRect.height + 50, Screen.width - 50, Screen.height - 50);
+            var allowedPositions = new Rect(-WindowRect.width + 50, -WindowRect.height + 50, EditorScreen.Width - 50, EditorScreen.Height - 50);
             if (!allowedPositions.Contains(WindowRect.position, true))
             {
                 var rect = WindowRect;
