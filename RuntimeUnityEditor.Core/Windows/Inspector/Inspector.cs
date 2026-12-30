@@ -85,7 +85,6 @@ namespace RuntimeUnityEditor.Core.Inspector
         private readonly Color _il2CPPMemberColor = new(1f, 1f, 0.6f);
 #endif
         private bool _showDeclaredOnly;
-        private bool _showTooltips = true;
 
         private void DrawVariableNameEnterButton(ICacheEntry field)
         {
@@ -250,7 +249,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                         }
                         GUI.enabled = true;
 
-                        _showTooltips = GUILayout.Toggle(_showTooltips, "Tooltips", IMGUIUtils.EmptyLayoutOptions);
+                        ShowTooltips = GUILayout.Toggle(ShowTooltips, "Tooltips", IMGUIUtils.EmptyLayoutOptions);
 
                         if (GUILayout.Button("Help", IMGUIUtils.EmptyLayoutOptions))
                             Push(InspectorHelpObject.Create(), true);
@@ -389,9 +388,6 @@ namespace RuntimeUnityEditor.Core.Inspector
             GUILayout.EndVertical();
 
             VariableFieldDrawer.DrawCurrentDropdown();
-
-            if (!_showTooltips)
-                GUI.tooltip = string.Empty;
         }
 
         private static string LimitStringLengthForPreview(string name, int maxLetters)
