@@ -148,7 +148,7 @@ namespace RuntimeUnityEditor.Core.Breakpoints
 
         private void DrawBreakpoints()
         {
-            _scrollPosBreakpoints = GUILayout.BeginScrollView(_scrollPosBreakpoints, false, true);
+            _scrollPosBreakpoints = ScrollViewShim.Begin(_scrollPosBreakpoints, false, true);
             {
                 if (Breakpoints.AppliedPatches.Count > 0)
                 {
@@ -188,12 +188,12 @@ namespace RuntimeUnityEditor.Core.Breakpoints
                     GUILayout.Label("This window lists breakpoints set on methods and on property getters/setters.\nA breakpoint is tiggered whenever a method/property is called. The stack trace as well as any parameters and result value of that trigger are then stored in the list of hits.\n\nTo add breakpoints right click on methods and properties, and look for the 'Attach breakpoint' options. It's easiest to do in inspector by right clicking on the member names.");
                 }
             }
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         private void DrawHits()
         {
-            _scrollPosHits = GUILayout.BeginScrollView(_scrollPosHits, false, true);
+            _scrollPosHits = ScrollViewShim.Begin(_scrollPosHits, false, true);
             {
                 if (_hits.Count > 0)
                 {
@@ -244,7 +244,7 @@ namespace RuntimeUnityEditor.Core.Breakpoints
                     GUILayout.Label("This window lists the last " + _maxHitsToKeep + " breakpoint hits that were caught (in IL2CPP some purely native calls can be missed and stacktraces may be crap).\nA breakpoint is tiggered whenever a method/property is called. The stack trace as well as any parameters and result value of that trigger are then stored in the list of hits.\n\nTo add breakpoints right click on methods and properties, and look for the 'Attach breakpoint' options. It's easiest to do in inspector by right clicking on the member names.");
                 }
             }
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         private static void DrawHitOriginButton(BreakpointPatchInfo hitOrigin)

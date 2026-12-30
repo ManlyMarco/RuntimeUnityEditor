@@ -65,14 +65,14 @@ namespace RuntimeUnityEditor.Core.ChangeHistory
                     }
                 }
 
-                GUILayout.FlexibleSpace();
+                GUILayoutShim.FlexibleSpace();
 
                 GUI.changed = false;
                 _showTimestamps.Value = GUILayout.Toggle(_showTimestamps.Value, "Show timestamps");
             }
             GUILayout.EndHorizontal();
 
-            _scrollPos = GUILayout.BeginScrollView(_scrollPos, false, true);
+            _scrollPos = ScrollViewShim.Begin(_scrollPos, false, true);
             {
                 foreach (var change in Change.Changes)
                 {
@@ -105,7 +105,7 @@ namespace RuntimeUnityEditor.Core.ChangeHistory
                     GUILayout.EndHorizontal();
                 }
             }
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         private static string ConvertChangeToPseudoCodeString(IChange change)

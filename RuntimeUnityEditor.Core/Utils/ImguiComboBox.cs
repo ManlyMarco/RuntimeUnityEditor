@@ -140,7 +140,7 @@ namespace RuntimeUnityEditor.Core.Utils
 
             IMGUIUtils.DrawSolidBox(outerRectLocal);
 
-            _scrollPosition = GUI.BeginScrollView(outerRectLocal, _scrollPosition, _innerRect, false, false);
+            _scrollPosition = ScrollViewShim.BeginClip(outerRectLocal, _scrollPosition, _innerRect);
             {
                 var newSelectedItemIndex = GUI.SelectionGrid(_innerRect, _selectedItem, _cachedContents, 1);
                 if (newSelectedItemIndex != _selectedItem)
@@ -149,7 +149,7 @@ namespace RuntimeUnityEditor.Core.Utils
                     _visibleBox = null;
                 }
             }
-            GUI.EndScrollView(true);
+            ScrollViewShim.EndClip();
         }
 
         /// <summary>

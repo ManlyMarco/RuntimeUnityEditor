@@ -88,11 +88,11 @@ namespace RuntimeUnityEditor.Core.ObjectView
                 }
                 GUILayout.EndHorizontal();
 
-                _scrollPos = GUILayout.BeginScrollView(_scrollPos, true, true, GUILayoutShim.ExpandWidth(true), GUILayoutShim.ExpandHeight(true));
+                _scrollPos = ScrollViewShim.Begin(_scrollPos, true, true, GUILayoutShim.ExpandWidth(true), GUILayoutShim.ExpandHeight(true));
                 {
                     _objDrawer(_objToDisplay);
                 }
-                GUILayout.EndScrollView();
+                ScrollViewShim.End();
             }
             GUILayout.EndVertical();
         }

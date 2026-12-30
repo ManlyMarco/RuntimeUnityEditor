@@ -180,9 +180,9 @@ namespace RuntimeUnityEditor.Core.REPL
 
             GUILayout.BeginVertical();
             {
-                _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, false, true, GUIStyle.none, GUI.skin.verticalScrollbar, GUI.skin.textArea);
+                _scrollPosition = ScrollViewShim.Begin(_scrollPosition, false, true, GUIStyle.none, GUI.skin.verticalScrollbar, GUI.skin.textArea);
                 {
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
 
                     if (_snippletsShown)
                     {
@@ -236,7 +236,7 @@ namespace RuntimeUnityEditor.Core.REPL
                         GUILayout.TextArea(_sb.ToString(), GUI.skin.label);
                     }
                 }
-                GUILayout.EndScrollView();
+                ScrollViewShim.End();
 
                 GUILayout.BeginHorizontal();
                 {

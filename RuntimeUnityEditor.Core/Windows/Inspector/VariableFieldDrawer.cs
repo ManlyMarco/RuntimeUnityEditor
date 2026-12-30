@@ -171,7 +171,7 @@ namespace RuntimeUnityEditor.Core.Inspector
             }
             GUILayout.EndVertical();
             // Make sure the reset button is properly spaced
-            GUILayout.FlexibleSpace();
+            GUILayoutShim.FlexibleSpace();
         }
 
         private static void DrawComboboxField(ICacheEntry setting, IList list, object value)
@@ -285,13 +285,13 @@ namespace RuntimeUnityEditor.Core.Inspector
             }
 
             GUILayout.Label("R", IMGUIUtils.LayoutOptionsExpandWidthFalse);
-            setting.r = GUILayout.HorizontalSlider(setting.r, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
+            setting.r = ScrollViewShim.HorizontalSlider(setting.r, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
             GUILayout.Label("G", IMGUIUtils.LayoutOptionsExpandWidthFalse);
-            setting.g = GUILayout.HorizontalSlider(setting.g, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
+            setting.g = ScrollViewShim.HorizontalSlider(setting.g, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
             GUILayout.Label("B", IMGUIUtils.LayoutOptionsExpandWidthFalse);
-            setting.b = GUILayout.HorizontalSlider(setting.b, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
+            setting.b = ScrollViewShim.HorizontalSlider(setting.b, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
             GUILayout.Label("A", IMGUIUtils.LayoutOptionsExpandWidthFalse);
-            setting.a = GUILayout.HorizontalSlider(setting.a, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
+            setting.a = ScrollViewShim.HorizontalSlider(setting.a, 0f, 1f, IMGUIUtils.LayoutOptionsExpandWidthTrue);
 
             GUILayout.Space(4);
 
@@ -342,7 +342,7 @@ namespace RuntimeUnityEditor.Core.Inspector
 
             GUILayout.Label($"Name={tex.name} Size={tex.width}x{tex.height} Filter={tex.filterMode} Wrap={tex.wrapMode} {extraData}", IMGUIUtils.EmptyLayoutOptions);
 
-            GUILayout.FlexibleSpace();
+            GUILayoutShim.FlexibleSpace();
 
             if (ObjectView.ObjectViewWindow.Initialized && GUILayout.Button("View", IMGUIUtils.LayoutOptionsExpandWidthFalse))
                 ObjectView.ObjectViewWindow.Instance.SetShownObject(tex, tex.name);
@@ -361,7 +361,7 @@ namespace RuntimeUnityEditor.Core.Inspector
             if (isNullOrDestroyed != null)
             {
                 GUILayout.Label(isNullOrDestroyed, IMGUIUtils.EmptyLayoutOptions);
-                GUILayout.FlexibleSpace();
+                GUILayoutShim.FlexibleSpace();
                 return;
             }
 
@@ -380,7 +380,7 @@ namespace RuntimeUnityEditor.Core.Inspector
             GUILayout.Label($"Name={spr.name} Rect={spr.rect} Pivot={spr.TryGetPropertyValue(nameof(Sprite.pivot)) ?? "UNSUPPORTED"} Packed={spr.packed} {extraData}", IMGUIUtils.EmptyLayoutOptions);
 #endif
 
-            GUILayout.FlexibleSpace();
+            GUILayoutShim.FlexibleSpace();
 
             if (ObjectView.ObjectViewWindow.Initialized && GUILayout.Button("View", IMGUIUtils.LayoutOptionsExpandWidthFalse))
                 ObjectView.ObjectViewWindow.Instance.SetShownObject(spr.GetVisibleTexture(), objectName);
@@ -443,7 +443,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                     Inspector.Instance.Push(new InstanceStackEntry(invocationList, @event.Name() + " Invocation List", @event), false);
             }
 
-            GUILayout.FlexibleSpace();
+            GUILayoutShim.FlexibleSpace();
 
             //GUILayout.Label(method.ParameterString, IMGUIUtils.LayoutOptionsExpandWidthTrue);
         }
@@ -517,14 +517,14 @@ namespace RuntimeUnityEditor.Core.Inspector
                 GUI.FocusWindow(_currentlyInvokingWindowId);
             }
 
-            _currentlyInvokingRect = GUILayout.Window(_currentlyInvokingWindowId, _currentlyInvokingRect, (GUI.WindowFunction)DrawInvokeWindowFunc, "Invoke " + _currentlyInvoking.Name, IMGUIUtils.EmptyLayoutOptions);
+            _currentlyInvokingRect = GUILayoutShim.Window(_currentlyInvokingWindowId, _currentlyInvokingRect, DrawInvokeWindowFunc, "Invoke " + _currentlyInvoking.Name, IMGUIUtils.EmptyLayoutOptions);
         }
 
         private static void DrawInvokeWindowFunc(int id)
         {
             GUILayout.BeginVertical(IMGUIUtils.EmptyLayoutOptions);
             {
-                _currentlyInvokingPos = GUILayout.BeginScrollView(_currentlyInvokingPos, GUI.skin.box);
+                _currentlyInvokingPos = ScrollViewShim.Begin(_currentlyInvokingPos, GUI.skin.box);
                 {
                     const int indexColWidth = 25;
 
@@ -563,7 +563,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                     if (generics.Length == 0 && parameters.Length == 0)
                         GUILayout.Label("This method has no parameters, click Invoke to run it.", IMGUIUtils.EmptyLayoutOptions);
                 }
-                GUILayout.EndScrollView();
+                ScrollViewShim.End();
 
                 GUILayout.BeginHorizontal(GUI.skin.box, IMGUIUtils.EmptyLayoutOptions);
                 {
@@ -652,7 +652,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                         }
                     }
 
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
 
                     GUI.enabled = _currentlyInvokingResult != null;
                     if (GUILayout.Button("Inspect result", IMGUIUtils.EmptyLayoutOptions))
@@ -666,7 +666,7 @@ namespace RuntimeUnityEditor.Core.Inspector
                     }
                     GUI.enabled = true;
 
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
 
                     if (GUILayout.Button("Close", IMGUIUtils.EmptyLayoutOptions))
                         _currentlyInvoking = null;

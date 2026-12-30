@@ -35,17 +35,17 @@ namespace RuntimeUnityEditor.Core.Clipboard
 
         protected override void DrawContents()
         {
-            _scrollPos = GUILayout.BeginScrollView(_scrollPos, false, true);
+            _scrollPos = ScrollViewShim.Begin(_scrollPos, false, true);
 
             if (Contents.Count == 0)
             {
                 GUILayout.BeginVertical();
                 {
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
                     GUILayout.Label("You can copy objects to clipboard by clicking the 'C' button in inspector, or by running the 'copy(object)' command in REPL. Structs are copied by value, classes by reference.\n\n" +
                                     "Clipboard contents can be used in REPL by running the 'paste(index)' command, or in inspector when invoking a method.\n\n" +
                                     "Press 'X' to remove item from clipboard, right click on it to open a menu with more options.", IMGUIUtils.LayoutOptionsExpandWidthTrue);
-                    GUILayout.FlexibleSpace();
+                    GUILayoutShim.FlexibleSpace();
                 }
                 GUILayout.EndVertical();
             }
@@ -132,7 +132,7 @@ namespace RuntimeUnityEditor.Core.Clipboard
                 GUILayout.EndVertical();
             }
 
-            GUILayout.EndScrollView();
+            ScrollViewShim.End();
         }
 
         public static IEnumerable<string> ResolveMethodParameters(IEnumerable<string> parameterStrings)

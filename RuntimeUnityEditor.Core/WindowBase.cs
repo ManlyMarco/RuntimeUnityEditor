@@ -51,6 +51,9 @@ namespace RuntimeUnityEditor.Core
         /// </summary>
         public int TooltipWidth { get; set; } = DefaultTooltipWidth;
 
+        // Suppress drawing locally: setting GUI.tooltip can fail on stripped IL2CPP builds.
+        internal bool ShowTooltips { get; set; } = true;
+
         // ReSharper disable StaticMemberInGenericType
         private static GUIStyle _tooltipStyle;
         private static GUIContent _tooltipContent;
@@ -94,7 +97,7 @@ namespace RuntimeUnityEditor.Core
 #if DEBUG
             title = $"{title} {WindowRect}";
 #endif
-            WindowRect = GUILayout.Window(WindowId, WindowRect, (GUI.WindowFunction)DrawContentsInt, title);
+            WindowRect = GUILayoutShim.Window(WindowId, WindowRect, DrawContentsInt, title);
         }
 
         private void DrawContentsInt(int id)
@@ -109,7 +112,8 @@ namespace RuntimeUnityEditor.Core
             try
             {
                 DrawContents();
-                DrawTooltip(WindowRect);
+                if (ShowTooltips)
+                    DrawTooltip(WindowRect);
             }
             catch (Exception ex)
             {
