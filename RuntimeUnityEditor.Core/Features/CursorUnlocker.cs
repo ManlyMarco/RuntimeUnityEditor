@@ -18,7 +18,13 @@ namespace RuntimeUnityEditor.Core
         private PropertyInfo _curVisible;
 
         private int _previousCursorLockState;
-        private bool _previousCursorVisible;
+        private bool _previousCursorVisible = true;
+        private bool _hasPreviousCursorState;
+
+        private bool _hasSceneSnapshot;
+        private int _openedSceneCount;
+        private int _openedSceneHash;
+        private string _openedSceneName;
 
         protected override void Initialize(InitSettings initSettings)
         {
@@ -80,18 +86,73 @@ namespace RuntimeUnityEditor.Core
             {
                 _previousCursorLockState = _obsoleteCursor ? Convert.ToInt32((bool)_curLockState.GetValue(null, null)) : (int)_curLockState.GetValue(null, null);
                 _previousCursorVisible = (bool)_curVisible.GetValue(null, null);
+                _hasPreviousCursorState = true;
+                CaptureSceneSnapshot();
             }
             else
             {
-                if (!_previousCursorVisible || _previousCursorLockState != 0)
+                if (_hasPreviousCursorState && (!_previousCursorVisible || _previousCursorLockState != 0))
                 {
-                    if (_obsoleteCursor)
-                        _curLockState.SetValue(null, Convert.ToBoolean(_previousCursorLockState), null);
+                    if (HasSceneChangedSinceOpen())
+                        ApplyCursorState(0, true);
                     else
-                        _curLockState.SetValue(null, _previousCursorLockState, null);
-
-                    _curVisible.SetValue(null, _previousCursorVisible, null);
+                        ApplyCursorState(_previousCursorLockState, _previousCursorVisible);
                 }
+
+                _hasPreviousCursorState = false;
+                _previousCursorLockState = 0;
+                _previousCursorVisible = true;
+                _hasSceneSnapshot = false;
+            }
+        }
+
+        private void ApplyCursorState(int lockState, bool visible)
+        {
+            if (_obsoleteCursor)
+                _curLockState.SetValue(null, Convert.ToBoolean(lockState), null);
+            else
+                _curLockState.SetValue(null, lockState, null);
+
+            _curVisible.SetValue(null, visible, null);
+        }
+
+        private void CaptureSceneSnapshot()
+        {
+            _hasSceneSnapshot = false;
+
+            try
+            {
+                if (UnityFeatureHelper.TryGetSceneState(out var sceneCount, out var activeSceneHash, out var activeSceneName))
+                {
+                    _openedSceneCount = sceneCount;
+                    _openedSceneHash = activeSceneHash;
+                    _openedSceneName = activeSceneName;
+                    _hasSceneSnapshot = true;
+                }
+            }
+            catch
+            {
+                _hasSceneSnapshot = false;
+            }
+        }
+
+        private bool HasSceneChangedSinceOpen()
+        {
+            if (!_hasSceneSnapshot)
+                return false;
+
+            try
+            {
+                if (!UnityFeatureHelper.TryGetSceneState(out var sceneCount, out var activeSceneHash, out var activeSceneName))
+                    return false;
+
+                return sceneCount != _openedSceneCount
+                       || activeSceneHash != _openedSceneHash
+                       || !string.Equals(activeSceneName, _openedSceneName, StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
             }
         }
     }

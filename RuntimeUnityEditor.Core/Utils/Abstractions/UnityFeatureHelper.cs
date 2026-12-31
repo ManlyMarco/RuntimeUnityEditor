@@ -127,6 +127,20 @@ namespace RuntimeUnityEditor.Core.Utils.Abstractions
             return SceneProxyMethods.UnloadScene(sceneName);
         }
 
+        internal static bool TryGetSceneState(out int sceneCount, out int activeSceneHash, out string activeSceneName)
+        {
+            if (SupportsScenes)
+            {
+                SceneProxyMethods.GetSceneState(out sceneCount, out activeSceneHash, out activeSceneName);
+                return true;
+            }
+
+            sceneCount = 0;
+            activeSceneHash = 0;
+            activeSceneName = null;
+            return false;
+        }
+
         /// <summary>
         /// Wrapper for UnityEngine.SceneManagement.Scene to avoid exceptions in old Unity versions (mostly 4.x) that do not support them.
         /// </summary>
@@ -201,6 +215,15 @@ namespace RuntimeUnityEditor.Core.Utils.Abstractions
             public static GameObject[] GetActiveSceneGameObjects()
             {
                 return SceneManager.GetActiveScene().GetRootGameObjects();
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void GetSceneState(out int sceneCount, out int activeSceneHash, out string activeSceneName)
+            {
+                sceneCount = SceneManager.sceneCount;
+                var activeScene = SceneManager.GetActiveScene();
+                activeSceneHash = activeScene.GetHashCode();
+                activeSceneName = activeScene.name;
             }
         }
 
